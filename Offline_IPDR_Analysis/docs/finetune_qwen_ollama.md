@@ -61,23 +61,20 @@ Or create a GPU notebook and paste these cells in order.
 ```python
 import os
 os.environ["WANDB_DISABLED"] = "true"
-# One constrained install. Do not --force-reinstall datasets alone (pulls torch 2.15 /
-# transformers 5.24 which Unsloth rejects). Ignore bigframes/cudf/colab pip warnings.
-# Internet ON. Fresh kernel. Do not import torch before this cell.
+# Do not pin old xformers — it fails to build on current Kaggle.
+# Do NOT `pip install -U datasets trl` after unsloth — that pulls datasets 5.x / trl 1.19
+# which Unsloth rejects. Internet ON. Fresh kernel. Do not import torch first.
 !pip install -U pip
-!pip install -U \
-  "unsloth" \
-  "torch>=2.4.0,<2.15.0" \
-  "transformers>=4.52.4,<=5.17.0" \
-  "typer>=0.19.0,<0.29" \
-  "datasets>=3.4.1,<5.0.0" \
-  "trl>=0.18.2,<=1.15.0,!=0.19.0" \
-  "accelerate" "peft" "bitsandbytes"
+!pip install -U unsloth
+!pip install --force-reinstall "datasets>=3.4.1,<5.0.0" "trl>=0.18.2,<=1.15.0,!=0.19.0"
 ```
 
-Then **restart the kernel** before `from unsloth import FastLanguageModel`.
+If that fails, fall back to Unsloth’s Kaggle extra (still without upgrading datasets/trl past those pins):
 
-Expect roughly: `torch<2.15`, `transformers<=5.17`, `datasets<5`, `trl<=1.15`, `typer<0.29`.
+```python
+!pip install -U "unsloth[kaggle-new] @ git+https://github.com/unslothai/unsloth.git"
+!pip install --force-reinstall "datasets>=3.4.1,<5.0.0" "trl>=0.18.2,<=1.15.0,!=0.19.0"
+```
 
 
 ### Cell B — load 14B in 4-bit + LoRA
